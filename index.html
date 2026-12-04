@@ -94,9 +94,20 @@ h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0
 .cmf button{font:inherit;font-size:14px;font-weight:600;border:0;background:var(--blue);color:#fff;border-radius:8px;padding:0 14px;cursor:pointer;min-height:40px}
 .who{font-size:11px;color:var(--muted)}
 .namebox[hidden]{display:none!important}
-.namebox{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
-.namebox input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--panel);color:var(--ink);width:200px;max-width:52vw}
-.namebox input.want{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 30%,transparent)}
+.namebox{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.namebox b{color:var(--ink)}
+.namebox button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer;min-height:32px}
+.namebox button:hover{border-color:var(--ink)}
+#namedlg{border:1px solid var(--line);border-radius:18px;background:var(--panel);color:var(--ink);padding:0;width:min(440px,calc(100vw - 32px));box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#namedlg::backdrop{background:rgba(5,10,20,.75);backdrop-filter:blur(4px)}
+#namedlg form{display:flex;flex-direction:column;gap:14px;padding:28px}
+#namedlg .eyebrow{margin:0;color:var(--gold);font-size:12px}
+#namedlg h3{margin:0;font-size:24px;font-weight:800;line-height:1.15;color:#fff}
+#namedlg p{margin:0;color:var(--muted);font-size:15px}
+#namedlg input{font:inherit;font-size:17px;border:1px solid #2C4270;border-radius:12px;padding:12px 14px;background:#050A14;color:#fff}
+#namedlg input:focus{outline:2px solid var(--blue);outline-offset:1px}
+#namedlg .go{font:inherit;font-size:16px;font-weight:700;border:0;background:var(--blue);color:#fff;border-radius:999px;padding:12px 18px;cursor:pointer;min-height:46px}
+#namedlg .go:disabled{opacity:.45;cursor:default}
 .project{border-top:1px solid var(--line)}
 .pcf{display:flex;flex-direction:column;gap:8px;max-width:760px;margin-bottom:16px}
 .pcf textarea{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--panel);color:var(--ink);resize:vertical}
@@ -172,7 +183,7 @@ h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0
 <div class="bar">
   <div class="wrap">
     <div class="tally" id="tally"></div>
-    <label class="namebox" id="namebox" hidden>Your name <input id="myname" maxlength="60" autocomplete="name" placeholder="e.g. Ada from Tribrs"></label>
+    <div class="namebox" id="namebox" hidden><span id="whoami"></span><button type="button" id="namebtn">Change</button></div>
     <div class="seg" id="filter" role="group" aria-label="Show">
       <button data-f="" aria-pressed="true">All</button>
       <button data-f="approve" aria-pressed="false">Approved</button>
@@ -197,6 +208,15 @@ h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0
     </div>
   </section>
   <div id="tiers"></div>
+  <dialog id="namedlg" aria-labelledby="namedlg-h">
+    <form id="nameform" method="dialog">
+      <p class="eyebrow">Tribrs · Lagos launch</p>
+      <h3 id="namedlg-h">Welcome! What's your name?</h3>
+      <p>Your name appears next to your picks, ratings and comments, so the team knows who said what.</p>
+      <input id="myname" maxlength="60" autocomplete="name" placeholder="e.g. Ada from Tribrs" aria-label="Your name" required>
+      <button class="go" id="namego" type="submit" disabled>Continue</button>
+    </form>
+  </dialog>
   <section class="wrap project noprint" id="project">
     <h2>Comments on the campaign</h2>
     <p class="sub">Thoughts on the lineup as a whole, the mix of tiers, budget, timing or anything else about the January launch.</p>
@@ -231,7 +251,10 @@ const API_URL='https://script.google.com/macros/s/AKfycbygE4qEU6RRYqdu6p-s48cOBA
 const APIMODE=!GAS&&(/\.github\.io$/.test(location.hostname)||/[?&]api\b/.test(location.search));
 const OPEN=GAS||APIMODE;
 let mode=null;const NAMEKEY='tribrs-reviewer-name';
-const myName=()=>{try{return (localStorage.getItem(NAMEKEY)||'').trim()}catch(e){return ($('myname').value||'').trim()}};
+let NAME='';try{NAME=(localStorage.getItem(NAMEKEY)||'').trim()}catch(e){}
+const myName=()=>NAME;let afterName=null;
+function showWho(){$('whoami').innerHTML=NAME?'Reviewing as <b></b>':'Add your name to vote and comment';if(NAME)$('whoami').querySelector('b').textContent=NAME;$('namebtn').textContent=NAME?'Change':'Add name'}
+function askName(then){afterName=then||null;const i=$('myname');i.value=NAME;$('namego').disabled=!NAME;try{$('namedlg').showModal()}catch(e){$('namedlg').setAttribute('open','')}setTimeout(()=>i.focus(),30)}
 const nameOf=x=>x.n||names[x.u]||names[x.by]||'Someone';
 const when=at=>{const d=new Date(at);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
 const cmHTML=list=>list.map(c=>`<p><b>${esc(nameOf(c))}</b>: ${esc(c.t)}<time>${esc(when(c.at))}</time></p>`).join('');
@@ -278,7 +301,7 @@ async function resolveNames(){
 const status=t=>{$('status').textContent=t};
 function needName(){
   if(mode!=='gas'||myName())return false;
-  status('Add your name at the top first, so the team knows who chose what.');const n=$('myname');n.focus();n.classList.add('want');return true;
+  askName(arguments[0]);return true;
 }
 // ---- backends ----
 const gasRun=(fn,...a)=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a));
@@ -303,7 +326,7 @@ const backend={
 const busy={};
 async function setDec(id,patch){
   if(!mode){status(OPEN?'Still connecting…':'View only. Sign in to claude.ai to approve, rate and comment.');return}
-  if(needName())return;
+  if(needName(()=>setDec(id,patch)))return;
   dec[id]={...(dec[id]||{}),...patch,by:me,n:myName()};render();
   if(busy[id]){busy[id]=2;return}busy[id]=1;
   try{
@@ -315,7 +338,7 @@ async function setDec(id,patch){
 async function postComment(target,inp){
   const t=inp.value.trim();if(!t)return;
   if(!mode){status(OPEN?'Still connecting…':'Sign in to claude.ai to comment.');return}
-  if(needName())return;
+  if(needName(()=>postComment(target,inp)))return;
   const local={c:target,t:t.slice(0,1000),at:new Date().toISOString(),u:me||'',n:myName()};
   inp.value='';
   try{await backend.addComment(target,local.t);if(mode==='gas'){comments.push(local);render()}}catch(err){inp.value=t;status('Your comment wasn\'t saved. Please try again.')}
@@ -331,8 +354,17 @@ $('filter').onclick=e=>{const b=e.target.closest('button');if(!b)return;filter=b
 render();
 if(OPEN){
   $('namebox').hidden=false;
-  try{$('myname').value=localStorage.getItem(NAMEKEY)||''}catch(e){}
-  $('myname').addEventListener('input',e=>{e.target.classList.remove('want');try{localStorage.setItem(NAMEKEY,e.target.value.trim())}catch(_){}});
+  showWho();
+  $('myname').addEventListener('input',e=>{$('namego').disabled=!e.target.value.trim()});
+  $('nameform').addEventListener('submit',e=>{
+    e.preventDefault();const v=$('myname').value.trim().slice(0,60);if(!v)return;
+    NAME=v;try{localStorage.setItem(NAMEKEY,v)}catch(_){}
+    $('namedlg').close?$('namedlg').close():$('namedlg').removeAttribute('open');showWho();status('Thanks, '+v+'. Your choices and comments save automatically.');
+    const f=afterName;afterName=null;if(f)f();
+  });
+  $('namedlg').addEventListener('cancel',()=>{afterName=null});
+  $('namebtn').onclick=()=>askName();
+  if(!NAME)askName();
   const apply=s=>{
     if(!s)return;const nd={};Object.entries(s.decisions||{}).forEach(([k,x])=>{nd[k]=busy[k]?dec[k]:{v:String(x.v||''),stars:+x.stars||0,n:String(x.n||'')}});
     dec=nd;comments=(s.comments||[]).map(x=>({c:String(x.c||''),t:String(x.t||''),at:String(x.at||''),n:String(x.n||'')}));
