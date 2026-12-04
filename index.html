@@ -142,6 +142,19 @@ h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0
 .print-only{display:none}
 
 /* ---- Tribe card style ---- */
+@media(max-width:640px){
+ .bar .wrap{gap:6px 10px;padding-block:8px}
+ .tally{gap:10px;font-size:13px;width:100%}
+ .namebox{font-size:13px;width:100%}
+ .namebox button{padding:2px 10px;min-height:28px;font-size:12px}
+ .seg{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px;width:calc(100% + 32px)}
+ .seg::-webkit-scrollbar{display:none}
+ .seg button{flex:none;min-height:32px;padding:5px 12px}
+ .status:not(.err){display:none}
+ .card .body{padding:18px}
+ .card .cn{font-size:24px}
+}
+
 .igrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:-8px}
 .igrow .ig{margin-top:0}
 .igbtn{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:#fff;text-decoration:none;padding:8px 14px;border-radius:999px;background:linear-gradient(45deg,#F58529,#DD2A7B 50%,#8134AF);box-shadow:0 4px 14px rgba(221,42,123,.3);min-height:38px;white-space:nowrap}
@@ -304,7 +317,7 @@ async function resolveNames(){
   if(!user)return;const ids=[...new Set([...comments.map(c=>c.u),...Object.values(dec).map(d=>d.by)].filter(Boolean))].filter(i=>!(i in names));
   if(!ids.length)return;try{const ps=await user.profiles(ids);ids.forEach(i=>{names[i]=(ps[i]&&ps[i].name)||'Someone'});render()}catch(e){}
 }
-const status=t=>{$('status').textContent=t};
+const status=t=>{const el=$('status');el.textContent=t;el.classList.toggle('err',/n't|can't|unavailable|try again|Sign in|View only/i.test(t))};
 function needName(){
   if(mode!=='gas'||myName())return false;
   askName(arguments[0]);return true;
