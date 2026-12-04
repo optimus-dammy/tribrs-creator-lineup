@@ -129,6 +129,34 @@ h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em;line-height:1.1;margin:0
  .print-only{display:block!important}
 }
 .print-only{display:none}
+
+/* ---- Tribe card style (preview) ---- */
+:root,:root[data-theme=light]{color-scheme:dark;--bg:#050A14;--panel:#0E1B33;--ink:#E8EDF5;--muted:#9AA7BD;--line:#22345A}
+.cards{gap:20px}
+.card{padding:0;gap:0;border-radius:16px;border-color:#22345A;background:#0E1B33}
+.card::before{display:none}
+.card.v-approve{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.hero{position:relative;aspect-ratio:16/9;overflow:hidden;display:grid;place-items:center;background:linear-gradient(160deg,color-mix(in srgb,var(--tc) 45%,#0E1B33),#050A14)}
+.hero::before{content:"";position:absolute;inset:-30px;background:var(--pic) center/cover no-repeat;filter:blur(22px) saturate(1.25) brightness(.7);transform:scale(1.1)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(14,27,51,.85))}
+.hero .av{position:relative;z-index:1;width:46%;max-width:132px;aspect-ratio:1;height:auto;border-radius:50%;object-fit:cover;border:3px solid var(--tc);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.rkb,.vb{position:absolute;z-index:2;top:12px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.rkb{left:12px;background:rgba(5,10,20,.6);color:#fff}
+.vb{right:12px}.vb-approve{background:var(--ok);color:#fff}.vb-maybe{background:var(--mb);color:#fff}.vb-pass{background:var(--no);color:#fff}
+.card .body{padding:20px;display:flex;flex-direction:column;gap:12px;flex:1}
+.eyebrow{margin:0;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.card .cn{font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.12;margin:-6px 0 0;color:#fff}
+.card .ig{color:var(--blue);text-decoration:none;font-size:14px;font-weight:600;margin-top:-8px}
+.card .txt{font-size:16px;line-height:1.6;color:#D6DEEA}
+.card .bio{font-size:13px}
+.st{background:rgba(255,255,255,.04);border:1px solid #22345A}
+.dec{display:flex;flex-wrap:wrap;gap:8px}
+.dec button{border-radius:999px;padding:8px 18px;border-color:#2C4270;color:#fff;font-weight:700;flex:none}
+.dec button[data-v=approve]{font-size:15px}
+.dec button:hover{border-color:#fff}
+.cmf input{border-radius:999px;padding-left:14px}
+.cmf button{border-radius:999px}
+.tierhead h2{color:#fff}
 </style>
 
 <header class="cover">
@@ -210,19 +238,24 @@ const cmHTML=list=>list.map(c=>`<p><b>${esc(nameOf(c))}</b>: ${esc(c.t)}<time>${
 function card(r){
   const d=dec[r.id]||{},v=d.v||'',st=d.stars||0;
   const cs=comments.filter(c=>c.c===r.id).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
-  const img=typeof r.pic==='string'&&r.pic.startsWith('data:image/jpeg')?`<img src="${r.pic}" alt="">`:'';
+  const ok=typeof r.pic==='string'&&r.pic.startsWith('data:image/jpeg');
+  const tl=r.tier==='Club'?'Run club & brand':'Tier '+r.tier;
   return `<article class="card v-${v}" data-tier="${r.tier}" data-id="${r.id}">
-  <div class="ch">${img}<div><div class="rk">#${r.trank} in ${r.tier==='Club'?'clubs and brands':'Tier '+r.tier} · #${r.rank} overall</div><div class="cn">${esc(r.name)}</div><a href="https://www.instagram.com/${encodeURIComponent(r.handle)}/" target="_blank" rel="noopener">@${esc(r.handle)}</a></div></div>
+  <div class="hero"${ok?` style="--pic:url('${r.pic}')"`:''}>${ok?`<img class="av" src="${r.pic}" alt="">`:''}<span class="rkb">#${r.rank} overall</span>${v?`<span class="vb vb-${v}">${v==='approve'?'Approved':v==='maybe'?'Maybe':'Passed'}</span>`:''}</div>
+  <div class="body">
+  <p class="eyebrow">${esc(tl)} · #${r.trank}</p>
+  <h3 class="cn">${esc(r.name)}</h3>
+  <a class="ig" href="https://www.instagram.com/${encodeURIComponent(r.handle)}/" target="_blank" rel="noopener">@${esc(r.handle)}</a>
   <div class="st"><div><b>${sh(r.followers)}</b><span>followers</span></div><div><b>${sh(r.avg_likes)}</b><span>avg likes</span></div><div><b>${r.er==null?'—':r.er.toFixed(1)+'%'}</b><span>engagement</span></div><div><b>${r.posts30}</b><span>posts, 30 days</span></div></div>
+  <p class="txt">${esc(r.why)}</p>
   <p class="bio">${esc(r.bio)}</p>
-  <div><p class="lbl">Why them</p><p class="txt">${esc(r.why)}</p></div>
   <div class="fb">
-    <div class="dec">${[['approve','Approve'],['maybe','Maybe'],['pass','Pass']].map(([k,l])=>`<button data-v="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>
+    <div class="dec">${[['approve','+ Approve'],['maybe','Maybe'],['pass','Pass']].map(([k,l])=>`<button data-v="${k}" class="${v===k?'on':''}" aria-pressed="${v===k}">${l}</button>`).join('')}</div>
     <div class="stars"><span>Rating</span>${[1,2,3,4,5].map(n=>`<button data-s="${n}" class="${n<=st?'on':''}" aria-label="${n} of 5">★</button>`).join('')}</div>
     ${v||st?`<div class="who">Last set by ${esc(nameOf(d))}</div>`:''}
     <div class="cm">${cmHTML(cs)}</div>
     <form class="cmf"><input id="cm-${r.id}" placeholder="Add a comment" maxlength="600" aria-label="Comment on ${esc(r.name)}"><button type="submit">Post</button></form>
-  </div></article>`;
+  </div></div></article>`;
 }
 function render(){
   const ae=document.activeElement;const keep=ae&&ae.id&&ae.id.startsWith('cm-')?[ae.id,ae.value]:null;
