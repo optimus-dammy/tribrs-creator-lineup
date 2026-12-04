@@ -276,7 +276,7 @@ function showWho(){$('whoami').innerHTML=NAME?'Reviewing as <b></b>':'Add your n
 function askName(then){afterName=then||null;const i=$('myname');i.value=NAME;$('namego').disabled=!NAME;try{$('namedlg').showModal()}catch(e){$('namedlg').setAttribute('open','')}setTimeout(()=>i.focus(),30)}
 const nameOf=x=>x.n||names[x.u]||names[x.by]||'Someone';
 const when=at=>{const d=new Date(at);return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'short'})};
-const cmHTML=list=>list.map(c=>`<p><b>${esc(nameOf(c))}</b>: ${esc(c.t)}<time>${esc(when(c.at))}</time></p>`).join('');
+const cmHTML=list=>list.map(c=>`<p><b>${esc(nameOf(c))}</b>: ${esc(c.t)}</p>`).join('');
 function card(r){
   const d=dec[r.id]||{},v=d.v||'',st=d.stars||0;
   const cs=comments.filter(c=>c.c===r.id).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
